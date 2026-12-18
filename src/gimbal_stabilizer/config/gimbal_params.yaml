@@ -1,0 +1,57 @@
+# All numeric values that are doubles MUST contain a decimal point (1.0, not 1).
+serial_bridge:
+  ros__parameters:
+    port: /dev/ttyUSB0
+    baud: 460800            # must equal BAUD in the firmware
+    frame_id: imu_link
+    accel_lsb_per_g: 16384.0
+    gyro_lsb_per_dps: 65.5
+
+attitude_estimator:
+  ros__parameters:
+    kp: 2.0                       # higher = trusts accelerometer more (faster tilt convergence, more vibration noise)
+    ki: 0.01                      # gyro-bias estimation gain
+    accel_gate: 0.15              # ignore accelerometer when |a| differs from 1 g by more than 15 %
+    calib_samples: 300            # samples (~3 s) averaged at start-up; keep the gimbal still
+    calib_max_gyro_std: 0.05
+    stationary_gyro_thresh: 0.01  # rad/s: below this the platform counts as "still" -> bias tracking on
+    bias_track_alpha: 0.0005
+    gyro_z_deadband: 0.004        # rad/s: yaw rates below this are treated as zero (anti-drift)
+    nominal_dt: 0.01
+    frame_id: imu_link
+
+gimbal_controller:
+  ros__parameters:
+    cmd_deadband_deg: 0.3         # servo jitter suppression
+    imu_timeout: 0.25
+    nominal_dt: 0.01
+    roll:
+      kp: 1.0
+      ki: 2.0
+      kd: 0.03
+      i_limit: 25.0               # max integrator contribution (deg)
+      sign: 1.0                   # flip to -1.0 if the loop pushes the wrong way
+      center: 90.0                # servo angle when the platform is level and straight (mechanical zero)
+      min_angle: 30.0
+      max_angle: 150.0
+      trim: 0.0
+    pitch:
+      kp: 1.0
+      ki: 2.0
+      kd: 0.03
+      i_limit: 25.0
+      sign: 1.0
+      center: 90.0
+      min_angle: 30.0
+      max_angle: 150.0
+      trim: 0.0
+    yaw:
+      kp: 0.8
+      ki: 0.5
+      kd: 0.02
+      i_limit: 25.0
+      sign: 1.0
+      center: 90.0
+      min_angle: 30.0
+      max_angle: 150.0
+      trim: 0.0
